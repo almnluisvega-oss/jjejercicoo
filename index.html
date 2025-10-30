@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>#VeracruzSuma – Esperanza y Unión</title>
+  <style>
+    /* ==== ESTILO MINIMALISTA ==== */
+    body {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      background: #f6f7f8;
+      color: #222;
+      text-align: center;
+      margin: 0;
+    }
+
+    header {
+      background-color: #ffffff;
+      color: #333;
+      padding: 18px;
+      font-size: 24px;
+      font-weight: 600;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .container {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      max-width: 420px;
+      margin: 30px auto;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    video, canvas, img {
+      width: 100%;
+      border-radius: 12px;
+      background: #fafafa;
+      margin-bottom: 10px;
+    }
+
+    select, button, input {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      width: 90%;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: #333;
+      background: #fafafa;
+    }
+
+    button {
+      background-color: #0077b6;
+      color: white;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #005f87;
+    }
+
+    #download {
+      background-color: #00a896;
+    }
+
+    #download:hover {
+      background-color: #007f72;
+    }
+
+    #share {
+      background-color: #6d28d9;
+    }
+
+    #share:hover {
+      background-color: #5b21b6;
+    }
+
+    /* ==== DONAR ==== */
+    .donate-container {
+      background: #ffffff;
+      border: 1px solid #e0e0e0;
+      margin: 25px auto;
+      width: 95%;
+      max-width: 420px;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .donate-container p {
+      font-size: 15px;
+      color: #444;
+      margin-bottom: 10px;
+    }
+
+    .donate-btn {
+      display: inline-block;
+      background-color: #ffb703;
+      color: #000;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 16px;
+      text-decoration: none;
+      transition: background 0.3s;
+    }
+
+    .donate-btn:hover {
+      background-color: #f59e0b;
+    }
+  </style>
+</head>
+<body>
+
+<header>#VeracruzSuma – Esperanza y Unión 🌿</header>
+
+<div class="container">
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+  <img id="preview" style="display:none;">
+
+  <input type="file" id="fileInput" accept="image/*">
+
+  <select id="frameSelect">
+    <option value="#0077b6">💙 “Veracruz nos une”</option>
+    <option value="#00a896">💚 “Suma tu apoyo con esperanza”</option>
+    <option value="#f4a261">🧡 “Cada gesto cuenta”</option>
+    <option value="#6d28d9">💜 “Solidaridad que inspira”</option>
+    <option value="#ffb703">💛 “Luz y fuerza para Veracruz”</option>
+    <option value="#264653">🩶 “Más allá de la tormenta”</option>
+    <option value="#2a9d8f">🌿 “Unidos por el cambio”</option>
+    <option value="#8ecae6">💧 “Esperanza en cada rostro”</option>
+    <option value="#9b5de5">💗 “De corazón a corazón”</option>
+    <option value="#118ab2">💙 “Juntos por un nuevo amanecer”</option>
+  </select>
+
+  <button id="takePhoto">📸 Tomar foto</button>
+  <button id="addFrame">🖼️ Aplicar marco</button>
+  <button id="download">⬇️ Descargar</button>
+  <button id="share">📲 Compartir</button>
+</div>
+
+<div class="donate-container">
+  <p>💛 Apoya a los afectados del Norte de Veracruz donando directamente a la Cruz Roja.</p>
+  <a href="https://www.cruzrojamexicana.org.mx/" target="_blank" class="donate-btn">Donar</a>
+</div>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const preview = document.getElementById('preview');
+const frameSelect = document.getElementById('frameSelect');
+
+// Activar cámara
+navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+  .then(stream => { video.srcObject = stream; })
+  .catch(err => alert("No se pudo acceder a la cámara: " + err));
+
+// Tomar foto
+document.getElementById('takePhoto').addEventListener('click', () => {
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  ctx.drawImage(video, 0, 0);
+  preview.src = canvas.toDataURL('image/png');
+  preview.style.display = 'block';
+});
+
+// Subir imagen
+document.getElementById('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  const reader = new FileReader();
+  reader.onload = evt => {
+    preview.src = evt.target.result;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+// Ajustar texto
+function drawTextAuto(ctx, text, x, y, maxWidth, maxFontSize) {
+  let fontSize = maxFontSize;
+  ctx.font = `600 ${fontSize}px Inter`;
+  while (ctx.measureText(text).width > maxWidth && fontSize > 10) {
+    fontSize -= 2;
+    ctx.font = `600 ${fontSize}px Inter`;
+  }
+  ctx.fillText(text, x, y);
+}
+
+// Aplicar marco
+document.getElementById('addFrame').addEventListener('click', () => {
+  if (!preview.src) return alert("Primero toma o sube una foto.");
+
+  const img = new Image();
+  img.src = preview.src;
+  img.onload = () => {
+    const marco = frameSelect.value;
+    const texto = frameSelect.options[frameSelect.selectedIndex].text;
+    const marcoGrosor = Math.floor(img.width * 0.12);
+
+    canvas.width = img.width + marcoGrosor * 2;
+    canvas.height = img.height + marcoGrosor * 2;
+
+    ctx.fillStyle = marco;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, marcoGrosor, marcoGrosor, img.width, img.height);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    drawTextAuto(ctx, "#VeracruzSuma", canvas.width / 2, marcoGrosor * 0.7, canvas.width - 20, 32);
+    drawTextAuto(ctx, texto, canvas.width / 2, canvas.height - marcoGrosor * 0.4, canvas.width - 20, 26);
+
+    preview.src = canvas.toDataURL("image/png");
+  };
+});
+
+// Descargar
+document.getElementById('download').addEventListener('click', () => {
+  if (!preview.src) return alert("Primero toma o sube una foto.");
+  const link = document.createElement('a');
+  link.download = 'veracruz_suma.png';
+  link.href = preview.src;
+  link.click();
+});
+
+// Compartir
+document.getElementById('share').addEventListener('click', async () => {
+  if (!preview.src) return alert("Primero toma o sube una foto.");
+  try {
+    const response = await fetch(preview.src);
+    const blob = await response.blob();
+    const file = new File([blob], "veracruz_suma.png", { type: "image/png" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: "#VeracruzSuma – Esperanza y Unión",
+        text: "💙 Apoya a Veracruz con tu selfie solidaria.",
+        files: [file]
+      });
+    } else {
+      alert("Tu dispositivo no permite compartir imágenes directamente.");
+    }
+  } catch (err) {
+    alert("No se pudo compartir: " + err);
+  }
+});
+</script>
+
+</body>
+</html>
